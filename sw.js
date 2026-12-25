@@ -1,5 +1,5 @@
-const CACHE = 'flip-the-rule-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CACHE = 'flip-the-rule-v3';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon2-192.png', './icon2-512.png', './icon2-180.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
