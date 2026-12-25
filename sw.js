@@ -1,4 +1,4 @@
-const CACHE = 'flip-the-rule-v3';
+const CACHE = 'flip-the-rule-63ee0b455a';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon2-192.png', './icon2-512.png', './icon2-180.png'];
 
 self.addEventListener('install', (event) => {
@@ -22,6 +22,18 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
+    if (request.mode === 'navigate') {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    const copy = response.clone();
+                    caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+                    return response;
+                })
+                .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
+        );
+        return;
+    }
     event.respondWith(
         caches.match(request, { ignoreSearch: true }).then((hit) => {
             if (hit) return hit;
