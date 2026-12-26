@@ -41,7 +41,7 @@ if ('serviceWorker' in navigator) {
     var reloaded = false;
     window.addEventListener('load', function () {
         navigator.serviceWorker
-            .register('./sw.js?v=80d556c08b', { updateViaCache: 'none' })
+            .register('./sw.js?v=13afbc0fb5', { updateViaCache: 'none' })
             .then(function (reg) {
                 return reg.update();
             })
