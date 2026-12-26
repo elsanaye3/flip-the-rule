@@ -1,4 +1,4 @@
-const CACHE = 'flip-the-rule-32d1afb2ab';
+const CACHE = 'flip-the-rule-80d556c08b';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon2-192.png', './icon2-512.png', './icon2-180.png'];
 
 self.addEventListener('install', (event) => {
