@@ -41,7 +41,7 @@ if ('serviceWorker' in navigator) {
     var reloaded = false;
     window.addEventListener('load', function () {
         navigator.serviceWorker
-            .register('./sw.js?v=22ce88387f', { updateViaCache: 'none' })
+            .register('./sw.js?v=beeae90468', { updateViaCache: 'none' })
             .then(function (reg) {
                 return reg.update();
             })
@@ -53,6 +53,23 @@ if ('serviceWorker' in navigator) {
         location.reload();
     });
 }
+</script>
+<!-- Counter (counter.dev): free, cookie-free visitor counting. Site id (uuid): 89c5d09c-09a4-4416-8487-97cb44e10d5c
+     Account: flip-the-rule - dashboard link and password live in the Instinct vault ("Counter.dev - FLIP THE RULE analytics").
+     Loaded only after the page has finished loading, so it never delays first paint. -->
+<script>
+(function () {
+    function loadCounter() {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.counter.dev/script.js';
+        s.async = true;
+        s.setAttribute('data-id', '89c5d09c-09a4-4416-8487-97cb44e10d5c');
+        s.setAttribute('data-utcoffset', String(Math.round(-new Date().getTimezoneOffset() / 60)));
+        document.body.appendChild(s);
+    }
+    if (document.readyState === 'complete') loadCounter();
+    else window.addEventListener('load', loadCounter);
+})();
 </script>
 </body>
 </html>

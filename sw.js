@@ -1,4 +1,4 @@
-const CACHE = 'flip-the-rule-22ce88387f';
+const CACHE = 'flip-the-rule-beeae90468';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon2-192.png', './icon2-512.png', './icon2-180.png'];
 
 self.addEventListener('install', (event) => {
@@ -22,6 +22,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
+    // Leave cross-origin requests (the analytics script) to the browser: never cache or
+    // substitute them, so the app still works offline and the counter never gets stale bytes.
+    let url;
+    try {
+        url = new URL(request.url);
+    } catch (e) {
+        return;
+    }
+    if (url.origin !== self.location.origin) return;
     if (request.mode === 'navigate') {
         event.respondWith(
             fetch(request)
