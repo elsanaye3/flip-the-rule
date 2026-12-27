@@ -1,5 +1,5 @@
-const CACHE = 'flip-the-rule-duel2';
-const ASSETS = ['./', './index.html', './game2.html', './game5.html', './manifest.webmanifest', './icon2-192.png', './icon2-512.png', './icon2-180.png'];
+const CACHE = 'flip-the-rule-duel3';
+const ASSETS = ['./', './index.html', './game2.html', './game5.html', './game6.html', './manifest.webmanifest', './icon2-192.png', './icon2-512.png', './icon2-180.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
