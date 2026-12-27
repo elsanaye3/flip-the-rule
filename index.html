@@ -53,7 +53,7 @@ function lbKey(t){return lbName(t).toLowerCase()}
 function lbScore(t){return typeof t=="number"&&isFinite(t)&&t>=1&&t<=LB_CEIL&&Math.round(t)===t}
 function lbRow(t){if(!t||typeof t!="object")return null;var l=typeof t.s=="number"?Math.round(t.s):NaN;if(!lbScore(l))return null;return{n:lbName(t.n),s:l,t:typeof t.t=="number"&&t.t>0?t.t:0,r:typeof t.r=="string"?t.r.slice(0,40):""}}
 function lbSort(t){return t.slice().sort(function(l,e){return e.s-l.s||(l.t||0)-(e.t||0)})}
-function lbMerge(t){var l={},e=[];t.forEach(function(n){var a=lbRow(n);if(!a)return;var u=lbKey(a.n),i=l[u];if(!i){l[u]=a;e.push(a);return}if(a.s>i.s){i.s=a.s;i.t=a.t;i.r=a.r}});return lbSort(e).slice(0,LB_TOP)}
+function lbMerge(t){var l={},e=[];t.forEach(function(n){var a=lbRow(n);if(!a)return;var u=a.r?"r:"+a.r:"n:"+lbKey(a.n),i=l[u];if(!i){l[u]=a;e.push(a);return}if((a.t||0)>=(i.t||0)){i.n=a.n;i.s=a.s;i.t=a.t;i.r=a.r}});return lbSort(e).slice(0,LB_TOP)}
 function lbCache(){try{var t=JSON.parse(window.localStorage.getItem(LB_STORE)||"null");if(!t||!Array.isArray(t.rows))return{rows:[],at:0};return{rows:lbMerge(t.rows),at:t.at||0}}catch(e){return{rows:[],at:0}}}
 function lbSave(t){try{window.localStorage.setItem(LB_STORE,JSON.stringify({v:1,at:Date.now(),rows:t}))}catch(l){}}
 function lbSay(){try{window.dispatchEvent(new Event("ftr-lb"))}catch(t){}}
@@ -66,7 +66,7 @@ return e.json()}).then(function(e){window.clearTimeout(l);
 var n=lbMerge(e&&Array.isArray(e.rows)?e.rows:[]);
 lbState.rows=n;lbState.at=Date.now();lbState.status="ok";lbSave(n);lbSay();return n}).catch(function(e){window.clearTimeout(l);lbState.status="offline";lbSay();throw e})}
 function lbPut(t){return fetch(LB_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({v:1,at:Date.now(),rows:t})}).then(function(l){if(!l.ok)throw new Error("http "+l.status);return!0})}
-function lbWhere(t,l,e){var n,a;for(n=0;n<t.length;n+=1){if(t[n].r&&t[n].r===l)return n+1}for(a=0;a<t.length;a+=1){if(lbKey(t[a].n)===lbKey(e))return a+1}return 0}
+function lbWhere(t,l,e){var n,a;if(l){for(n=0;n<t.length;n+=1){if(t[n].r&&t[n].r===l)return n+1}return 0}for(a=0;a<t.length;a+=1){if(lbKey(t[a].n)===lbKey(e))return a+1}return 0}
 function lbSubmitRun(t,l){var e=typeof t=="number"?Math.round(t):NaN;
 if(!lbScore(e)){lbState.last=null;lbSay();return Promise.resolve(0)}
 if(lbState.runScore!==e){lbState.runScore=e;lbState.runId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
