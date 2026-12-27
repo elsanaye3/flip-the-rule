@@ -59,7 +59,7 @@ function lbCache(){try{var t=JSON.parse(window.localStorage.getItem(LB_STORE)||"
 function lbSave(t){try{window.localStorage.setItem(LB_STORE,JSON.stringify({v:1,at:Date.now(),rows:t}))}catch(l){}}
 function lbSay(){try{window.dispatchEvent(new Event("ftr-lb"))}catch(t){}}
 function lbSnap(){return{rows:lbState.rows.length?lbState.rows:lbCache().rows,status:lbState.status}}
-function lbGet(){var t=typeof AbortController=="function"?new AbortController():null,l=t?window.setTimeout(function(){t.abort()},7000):0;
+function lbGet(){var t=typeof AbortController==="function"?new AbortController():null,l=t?window.setTimeout(function(){t.abort()},7000):0;
 return fetch(LB_URL,{cache:"no-store",signal:t?t.signal:undefined}).then(function(e){
 if(e.status===404)return{rows:[]};
 if(!e.ok)throw new Error("http "+e.status);
@@ -67,14 +67,14 @@ return e.json()}).then(function(e){window.clearTimeout(l);
 var n=lbMerge(e&&Array.isArray(e.rows)?e.rows:[]);
 lbState.rows=n;lbState.at=Date.now();lbState.status="ok";lbSave(n);lbSay();return n}).catch(function(e){window.clearTimeout(l);lbState.status="offline";lbSay();throw e})}
 function lbPut(t){return fetch(LB_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({v:1,at:Date.now(),rows:t})}).then(function(l){if(!l.ok)throw new Error("http "+l.status);return!0})}
-function lbWhere(t,l,e){var n,a;if(l){for(n=0;n<t.length;n+=1){if(t[n].r&&t[n].r===l)return n+1}}for(a=0;a<t.length;a+=1){if(lbKey(t[a].n)===lbKey(e))return a+1}return 0}
+function lbWhere(t,l,e,n){var a;for(a=0;a<t.length;a+=1){if(t[a].r===l&&lbKey(t[a].n)===lbKey(e)&&t[a].s===n)return a+1}return 0}
 function lbSubmitRun(t,l){var e=typeof t=="number"?Math.round(t):NaN;
 if(!lbScore(e)){lbState.last=null;lbSay();return Promise.resolve(0)}
 if(lbState.runScore!==e){lbState.runScore=e;lbState.runId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 var n={n:lbName(l),s:e,t:Date.now(),r:lbState.runId};
-function a(u){return lbGet().catch(function(){return lbState.rows.length?lbState.rows:lbCache().rows}).then(function(i){var o=lbMerge(i.concat([n])),c=lbWhere(o,n.r,n.n);
+function a(u){return lbGet().catch(function(){return lbState.rows.length?lbState.rows:lbCache().rows}).then(function(i){var o=lbMerge(i.concat([n])),c=lbWhere(o,n.r,n.n,e);
 if(!c){lbState.last={score:e,status:"out",rank:0};lbSay();return Promise.resolve(0)}
-return lbPut(o).then(function(){return lbGet().then(function(s){var f=lbWhere(s,n.r,n.n);
+var b=o.find(function(x){return lbKey(x.n)===lbKey(n.n)});return(b?lbPut(b):Promise.resolve(!0)).then(function(){return lbGet().then(function(s){var f=lbWhere(s,n.r,n.n,e);
 if(!f&&u<2)return a(u+1);
 lbState.last={score:e,status:f?"rank":"out",rank:f};lbSay();return f})}).catch(function(){lbState.last={score:e,status:"offline",rank:0};lbSay();return 0})})}
 function q(){lbState.last={score:e,status:"sending",rank:0};lbSay();return a(1)}
