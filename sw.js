@@ -1,11 +1,15 @@
-const CACHE = 'flip-the-rule-ddbfa8ae84';
+const CACHE = 'flip-the-rule-7034384-race1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon2-192.png', './icon2-512.png', './icon2-180.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
             .open(CACHE)
-            .then((cache) => cache.addAll(ASSETS))
+            .then((cache) =>
+                cache.addAll(
+                    ASSETS.map((asset) => new Request(new URL(asset, self.location.href), { cache: 'reload' }))
+                )
+            )
             .then(() => self.skipWaiting())
     );
 });
@@ -33,7 +37,7 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request)
+            fetch(request, { cache: 'no-store' })
                 .then((response) => {
                     const copy = response.clone();
                     caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
