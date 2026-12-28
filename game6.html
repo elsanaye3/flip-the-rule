@@ -79,9 +79,9 @@ function lbSubmitRun(t,l){var e=typeof t=="number"?Math.round(t):NaN;
 if(!lbScore(e)){lbState.last=null;lbSay();return Promise.resolve(0)}
 if(lbState.runScore!==e){lbState.runScore=e;lbState.runId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 var n={n:lbName(l),s:e};
-function fin(st,rk){lbState.last={score:e,status:st,rank:rk||0};lbSay();return lbGet().catch(function(){}).then(function(){return rk||0})}
+function fin(st,rk,tt){lbState.last={score:e,status:st,rank:rk||0,total:tt||0};lbSay();return lbGet().catch(function(){}).then(function(){return rk||0})}
 function a(u){return lbPost(n).then(function(res){
-if(res.status===200&&res.body&&res.body.ok)return fin((res.body.rank&&res.body.rank<=LB_TOP)?"rank":"out",res.body.rank);
+if(res.status===200&&res.body&&res.body.ok)return fin((res.body.rank&&res.body.rank<=LB_TOP)?"rank":"out",res.body.rank,res.body.total);
 if(res.status===401&&u<2){lbSessDrop();return a(u+1)}
 if(res.status===403)return fin("rejected",0);
 return fin("offline",0)}).catch(function(){return fin("offline",0)})}
@@ -107,7 +107,7 @@ function LbNote(t){var l=(0,N.useState)(lbState.last),e=l[0],n=l[1];
 window.addEventListener("ftr-lb",u);u();
 return function(){a=!1;window.removeEventListener("ftr-lb",u)}},[]);
 var i=e&&e.score===t.score?e:null;if(!i)return null;
-var o=i.status==="sending"?"بنسجّل نتيجتك على اللوحة…":i.status==="rank"?"انت رقم "+z(i.rank)+" على اللوحة":i.status==="out"?"النتيجة دي مش دخلت أعلى ١٠":i.status==="rejected"?"النتيجة دي مش مقبولة من السيرفر.":"ماحفظناش نتيجتك دلوقتي.";
+var o=i.status==="sending"?"بنسجّل نتيجتك على اللوحة…":i.status==="rank"?"انت رقم "+z(i.rank)+" على اللوحة"+(i.total?" من "+z(i.total):""):i.status==="out"?(i.rank?"انت رقم "+z(i.rank)+" على اللوحة"+(i.total?" من "+z(i.total):"")+"، وأعلى ١٠ بس اللي بيظهروا":"النتيجة دي مش دخلت أعلى ١٠"):i.status==="rejected"?"النتيجة دي مش مقبولة من السيرفر.":"ماحفظناش نتيجتك دلوقتي.";
 if(i.status==="offline")return N.default.createElement("div",{className:"oms-rankline"},N.default.createElement("span",null,o),N.default.createElement("button",{className:"oms-lbretry",type:"button",onClick:function(){lbSubmitRun(t.score,t.name)}},"جرّب تاني"));
 return N.default.createElement("p",{className:"oms-rankline"},o)}
 window.__ftrLb={board:function(){return lbGet()},submit:function(t,l){return lbSubmitRun(t,l)},cached:lbCache,state:function(){return lbState}};
