@@ -96,8 +96,8 @@ o=u.map(function(c,f){return N.default.createElement("li",{key:(c.r||"x")+f,clas
 N.default.createElement("span",{className:"oms-boardrank"},z(f+1)),
 N.default.createElement("span",{className:"oms-boardname"},c.n),
 N.default.createElement("span",{className:"oms-boardscore"},z(c.s)))}),
-s=u.length?N.default.createElement("ol",{className:"oms-boardlist"},o):N.default.createElement("p",{className:"oms-boardnote"},l.status==="ok"?"لسه محدش سجّل رقم. العب وإنت أول واحد.":l.status==="offline"?"اللوحة مش متاحة دلوقتي.":"بنجيب اللوحة…"),
-y=l.status==="offline"&&u.length?N.default.createElement("p",{className:"oms-boardnote"},"مش قادرين نوصل للوحة دلوقتي. دي آخر نسخة محفوظة."):null;
+s=u.length?N.default.createElement("ol",{className:"oms-boardlist"},o):N.default.createElement("p",{className:"oms-boardnote"},l.status==="ok"?"لسه محدش سجّل رقم. العب وإنت أول واحد.":l.status==="offline"?"اللوحة مش متاحة دلوقتي — تقدر تلعب عادي.":"بيتم الاتصال…"),
+y=l.status==="offline"&&u.length?N.default.createElement("p",{className:"oms-boardnote"},"مش قادرين نوصل للوحة دلوقتي. دي آخر نسخة محفوظة، واللعب شغال."):null;
 return N.default.createElement("div",{className:"oms-board"},
 N.default.createElement("div",{className:"oms-boardhead"},
 N.default.createElement("p",{className:"oms-boardtitle"},"أعلى 10"),
@@ -1527,7 +1527,6 @@ if ('serviceWorker' in navigator) {
   var adminKey = '';
   var pollTimer = 0;
   var loaded = false;
-  var loadingNode = null;
 
   function mk(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1573,11 +1572,11 @@ if ('serviceWorker' in navigator) {
 
   /* ---- styles ---- */
   var css = [
-    '#ftrChatBtn{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;',
+    '#ftrChatBtn{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;',
     'background:linear-gradient(160deg,#7b3ff2,#4a1fa8);color:#fff;font-size:24px;line-height:54px;text-align:center;cursor:pointer;',
     'box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:2147483000;padding:0}',
     '#ftrChatBtn:active{transform:scale(.96)}',
-    '#ftrChatPanel{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));width:340px;max-width:calc(100vw - 28px);',
+    '#ftrChatPanel{position:fixed;left:14px;bottom:calc(82px + env(safe-area-inset-bottom));width:340px;max-width:calc(100vw - 28px);',
     'height:460px;max-height:70vh;display:none;flex-direction:column;background:#1e0f3a;color:#f2ecff;border:1px solid #3b2a63;',
     'border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.55);z-index:2147483001;overflow:hidden;font-family:Tahoma,Arial,sans-serif;direction:rtl}',
     '#ftrChatPanel.is-open{display:flex}',
@@ -1607,7 +1606,7 @@ if ('serviceWorker' in navigator) {
     '#ftrChatSend{background:#7b3ff2;border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;flex:none}',
     '#ftrChatSend:disabled{opacity:.5}',
     '@media (max-width:640px){#ftrChatPanel{left:8px;right:8px;width:auto;height:auto;max-height:55vh;bottom:calc(74px + env(safe-area-inset-bottom))}',
-    '#ftrChatBtn{width:48px;height:48px;line-height:48px;font-size:21px;right:10px}}'
+    '#ftrChatBtn{width:48px;height:48px;line-height:48px;font-size:21px;left:10px}}'
   ].join('');
 
   var style = mk('style');
@@ -1719,16 +1718,6 @@ if ('serviceWorker' in navigator) {
 
   function say(t) { note.textContent = t || ''; }
 
-  function showLoading() {
-    if (loadingNode && loadingNode.parentNode) return;
-    loadingNode = mk('div', 'ftrMsg', 'بنجيب الرسايل…');
-    list.appendChild(loadingNode);
-  }
-  function hideLoading() {
-    if (loadingNode && loadingNode.parentNode) loadingNode.parentNode.removeChild(loadingNode);
-    loadingNode = null;
-  }
-
   function load() {
     if (busy) return Promise.resolve();
     busy = true;
@@ -1739,7 +1728,6 @@ if ('serviceWorker' in navigator) {
         if (!j || !j.ok) { say('مش قادرين نجيب الرسايل دلوقتي.'); return; }
         loaded = true;
         say('');
-        hideLoading();
         if (!list.childNodes.length) {
           var empty = mk('div', 'ftrMsg', 'لسه محدش كتب. قول حاجة قبل ما حد يعدّيك.');
           empty.setAttribute('data-empty', '1');
@@ -1767,7 +1755,7 @@ if ('serviceWorker' in navigator) {
     if (window.innerWidth <= 640) {
       document.body.style.paddingBottom = Math.min(window.innerHeight * 0.55, 420) + 'px';
     }
-    if (!loaded) showLoading();
+    if (!loaded) list.appendChild(mk('div', 'ftrMsg', 'بنجيب الرسايل…'));
     poll();
     window.setTimeout(scrollDown, 60);
   }
@@ -1853,9 +1841,6 @@ if ('serviceWorker' in navigator) {
     try { window.sessionStorage.setItem(ADMIN_KEY, v); } catch (e) {}
     adminInput.value = '';
     say('الإدارة اتفعّلت. اضغط «مسح» تحت أي رسالة.');
-    lastId = 0;
-    list.textContent = '';
-    loaded = false;
     load();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
