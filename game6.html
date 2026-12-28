@@ -1853,6 +1853,9 @@ if ('serviceWorker' in navigator) {
     try { window.sessionStorage.setItem(ADMIN_KEY, v); } catch (e) {}
     adminInput.value = '';
     say('الإدارة اتفعّلت. اضغط «مسح» تحت أي رسالة.');
+    lastId = 0;
+    list.textContent = '';
+    loaded = false;
     load();
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); send(); });
