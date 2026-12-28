@@ -1527,6 +1527,7 @@ if ('serviceWorker' in navigator) {
   var adminKey = '';
   var pollTimer = 0;
   var loaded = false;
+  var loadingNode = null;
 
   function mk(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1718,6 +1719,16 @@ if ('serviceWorker' in navigator) {
 
   function say(t) { note.textContent = t || ''; }
 
+  function showLoading() {
+    if (loadingNode && loadingNode.parentNode) return;
+    loadingNode = mk('div', 'ftrMsg', 'بنجيب الرسايل…');
+    list.appendChild(loadingNode);
+  }
+  function hideLoading() {
+    if (loadingNode && loadingNode.parentNode) loadingNode.parentNode.removeChild(loadingNode);
+    loadingNode = null;
+  }
+
   function load() {
     if (busy) return Promise.resolve();
     busy = true;
@@ -1728,6 +1739,7 @@ if ('serviceWorker' in navigator) {
         if (!j || !j.ok) { say('مش قادرين نجيب الرسايل دلوقتي.'); return; }
         loaded = true;
         say('');
+        hideLoading();
         if (!list.childNodes.length) {
           var empty = mk('div', 'ftrMsg', 'لسه محدش كتب. قول حاجة قبل ما حد يعدّيك.');
           empty.setAttribute('data-empty', '1');
@@ -1755,7 +1767,7 @@ if ('serviceWorker' in navigator) {
     if (window.innerWidth <= 640) {
       document.body.style.paddingBottom = Math.min(window.innerHeight * 0.55, 420) + 'px';
     }
-    if (!loaded) list.appendChild(mk('div', 'ftrMsg', 'بنجيب الرسايل…'));
+    if (!loaded) showLoading();
     poll();
     window.setTimeout(scrollDown, 60);
   }
